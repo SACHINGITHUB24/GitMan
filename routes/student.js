@@ -2,7 +2,8 @@ const express = require('express');
 const router  = express.Router();
 const User    = require('../models/User');
 const Result  = require('../models/Result');
-const isAuth  = require('../middleware/isAuth');
+const isAuth    = require('../middleware/isAuth');
+const Settings  = require('../models/Settings');
 
 router.get('/dashboard', isAuth, async (req, res) => {
   try {
@@ -40,7 +41,13 @@ router.post('/result', isAuth, async (req, res) => {
       });
     }
 
-    res.render('result', { result: result.toObject() });
+    const rawSettings = await Settings.findOne().lean() || {};
+    const settings = {
+      siteLogo: rawSettings.siteLogo || '',
+      universityName: rawSettings.universityName || ''
+    };
+    console.log('📋 Settings loaded:', settings);
+    res.render('result', { result: result.toObject(), settings });
 
   } catch (err) {
     console.error(err);
